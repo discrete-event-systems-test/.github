@@ -1,27 +1,4 @@
-# Organization agent policy
-
-These instructions apply to automation and coding agents working in `discrete-event-systems-test` repositories unless a repository defines stricter local policy.
-
-## Context discovery
-
-1. Read `project-context.yaml`, `repository-relationships.json`, `ORG_CONTEXT.md`, and the exact repository's README and local agent instructions.
-2. Resolve the exact test repository, GitHub issue or pull request, and Linear work item before editing.
-3. Treat `discrete-event-systems` as a black-box production parent through published contracts and separately authorized test inputs only.
-4. Fail closed on missing, unmapped, ambiguous, stale, contradictory, or unauthorized context.
-
-## Evidence and safety
-
-- Preserve independent Playwright and Puppeteer evidence, immutable source/image pins, bounded worker profiles, and deployment/security boundaries.
-- Missing upstream artifacts, credentials, environments, capacity, or network paths are blocked readiness—not passes and not automatically product defects.
-- Never commit credentials, private keys, access tokens, customer data, production test data, incident details, or private-repository inventories.
-- Public organization context does not grant access to private repositories, production systems, databases, credentials, or hidden topology.
-- Prefer focused pull requests, explicit validation, non-destructive Git operations, and documented uncertainty.
-- Link substantial work to both Linear and a GitHub issue or pull request.
-
-## Semantic conflict resolution
-
-Resolve every Git conflict semantically. Inspect the merge base, both sides, path-scoped history, and normally 3–10 relevant commits. Consult tests, schemas, fixtures, workflows, architecture decisions, documentation, relevant test repositories, the production parent, and relevant external repositories. Never blindly select all of `ours`, `theirs`, current, or incoming. Preserve compatible intent and safeguards, scan the complete worktree for conflict markers, and run every affected validation contract.
-
+# Organization-wide agent instructions
 
 <!-- ore-org-baseline:begin -->
 These instructions apply to this repository. Repository-local instructions may add stricter requirements, but they must not weaken this baseline.
@@ -87,3 +64,34 @@ Never print, log, commit, paste into issues, include in fixtures, or expose toke
 
 Use focused branches and pull requests. Link the relevant Linear issue or project. Explain behavior, risks, migration and roll-forward considerations, security impact, tests run, conflicts and their semantic resolution, and cross-repository dependencies. Never report a branch, commit, pull request, merge, deployment, test run, or external update as complete without authoritative remote evidence.
 <!-- ore-org-baseline:end -->
+
+## Git and history policy
+
+Prefer merges over rewrites. The rule is: avoid git rebase in favor of git merge.
+A merge records what actually happened, and the automation across this fleet reads
+history to decide what has already landed — rewriting that history makes the
+judgement wrong, and it makes two checkouts of the same work look unrelated.
+
+On any conflict, resolve it semantically. Read at least 3–10 relevant commits of
+surrounding history on both sides before deciding, then merge the two intents.
+Picking a side is not a resolution; it silently discards whichever half was
+dropped, and the loss is invisible afterwards because the conflict marker is gone.
+
+The commands below destroy work that no remote has ever seen, so an agent does not
+run them without explicit human permission:
+
+- `git stash` — stashes live in no remote and appear in neither `git status` nor
+  ahead/behind counts, so a repository holding thousands of stashed lines reports a
+  clean tree to every tool that scans for unlanded work. Use a `wip/<what-it-is>`
+  branch instead. If you find someone else's stash, make it reachable with
+  `git branch rescue/<id> refs/stash` — never pop it.
+- `git reset` — moves the branch out from under committed work.
+- `git clean` — deletes untracked files that have never been pushed anywhere.
+- `git filter-repo` — rewrites every commit id in the repository, which breaks
+  every pin, submodule pointer and open pull request that referenced the old ones.
+
+Stage explicit paths. Never `git add -A`: most checkouts here carry someone else's
+work in progress, and `-A` is how that — plus secrets — gets committed by accident.
+
+Never report work as landed while it is only on local disk. A change is done when
+it is committed, pushed, and open as a pull request; compiling is not landing.
